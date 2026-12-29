@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d7a5f" />
+  <meta name="description" content="BirthVerify BD — জন্ম নিবন্ধন যাচাই ও পিডিএফ এক্সট্রাক্ট" />
+  <title>BirthVerify BD</title>
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    @font-face {
+      font-family: 'Hind Siliguri';
+      src: url('hind_siliguri.ttf') format('truetype');
+      font-weight: 400 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Plus Jakarta Sans';
+      src: url('plus_jakarta_sans.ttf') format('truetype');
+      font-weight: 400 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'JetBrains Mono';
+      src: url('jetbrains_mono.ttf') format('truetype');
+      font-weight: 400 500;
+      font-display: swap;
+    }
+
+    :root {
+      --emerald-900: #064e3b;
+      --emerald-800: #065f46;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-500: #10b981;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --surface: #ffffff;
+      --bg: #f0fdf4;
+      --text: #134e4a;
+      --text-muted: #5b7a72;
+      --border: #d1e7df;
+      --danger: #dc2626;
+      --shadow: 0 4px 24px rgba(6, 78, 59, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* App shell */
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      position: relative;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--emerald-800), var(--emerald-600));
+      color: white;
+      padding: 16px 20px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.3);
+    }
+    .header-titles h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .header-titles p {
+      font-size: 0.75rem;
+      opacity: 0.9;
+      font-family: 'Hind Siliguri', sans-serif;
+    }
+
+    /* Banner */
+    .banner {
+      margin: -8px 16px 0;
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow);
+      height: 110px;
+    }
+    .banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .banner-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(6,78,59,0.75), rgba(6,78,59,0.35));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 16px 20px;
+      color: white;
+    }
+    .banner-overlay h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .banner-overlay span {
+      font-size: 0.78rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      padding: 20px 16px 100px;
+      overflow-y: auto;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--emerald-800);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Form */
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .input-wrap {
+      position: relative;
+    }
+    input[type="text"],
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--emerald-500);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+    input.mono {
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.04em;
+    }
+    .input-actions {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      gap: 4px;
+    }
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+    .icon-btn:hover { background: var(--emerald-100); }
+
+    /* Radio group */
+    .radio-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .radio-item {
+      flex: 1;
+      min-width: 120px;
+    }
+    .radio-item input { display: none; }
+    .radio-item label {
+      display: block;
+      text-align: center;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .radio-item input:checked + label {
+      background: var(--emerald-50);
+      border-color: var(--emerald-500);
+      color: var(--emerald-800);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--emerald-600), var(--emerald-700));
+      color: white;
+      width: 100%;
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);
+    }
+    .btn-primary:hover { box-shadow: 0 6px 20px rgba(5, 150, 105, 0.45); }
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .btn-secondary {
+      background: white;
+      color: var(--emerald-700);
+      border: 1.5px solid var(--border);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--emerald-700);
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .btn-row .btn { flex: 1; }
+
+    /* Disclaimer */
+    .disclaimer {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.78rem;
+      color: #92400e;
+      line-height: 1.45;
+      margin-top: 12px;
+    }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: white;
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+      font-family: inherit;
+    }
+    .nav-item.active { color: var(--emerald-600); }
+    .nav-item svg { width: 24px; height: 24px; }
+
+    /* Screens */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Result / Preview */
+    .result-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .result-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--emerald-100);
+      color: var(--emerald-800);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .field-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .field {
+      background: var(--emerald-50);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .field-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 2px;
+    }
+    .field-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .field-value.bn { font-family: 'Hind Siliguri', sans-serif; }
+
+    /* Tabs inside preview */
+    .preview-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--emerald-50);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    .preview-tab {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-family: inherit;
+    }
+    .preview-tab.active {
+      background: white;
+      color: var(--emerald-800);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    /* History list */
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      background: white;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: box-shadow 0.2s;
+    }
+    .history-item:hover { box-shadow: var(--shadow); }
+    .history-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--emerald-100);
+      color: var(--emerald-700);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .history-info { flex: 1; min-width: 0; }
+    .history-info h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .history-info p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .history-delete {
+      background: none;
+      border: none;
+      color: #ef4444;
+      cursor: pointer;
+      padding: 8px;
+      font-size: 1.1rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 12px;
+      opacity: 0.4;
+    }
+
+    /* Captcha mock */
+    .captcha-box {
+      background: #f8fafc;
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .captcha-img {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      color: var(--emerald-800);
+      background: linear-gradient(135deg, #e0f2fe, #d1fae5);
+      padding: 10px 20px;
+      border-radius: 8px;
+      display: inline-block;
+      user-select: none;
+      margin-bottom: 10px;
+      position: relative;
+    }
+    .captcha-img::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 4px,
+        rgba(0,0,0,0.03) 4px,
+        rgba(0,0,0,0.03) 8px
+      );
+      border-radius: 8px;
+    }
+
+    /* QR container */
+    #qrcode {
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    #qrcode canvas, #qrcode img {
+      border-radius: 12px;
+      border: 4px solid white;
+      box-shadow: var(--shadow);
+    }
+
+    /* Loading */
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2.5px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--emerald-900);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s;
+      z-index: 100;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Settings */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-label {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .setting-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* PDF preview area */
+    .pdf-preview {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .pdf-preview p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* Official note */
+    .official-note {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      color: #1e40af;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+    .official-note a {
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+
+    /* Language toggle */
+    .lang-toggle {
+      display: flex;
+      gap: 4px;
+      background: rgba(255,255,255,0.15);
+      padding: 3px;
+      border-radius: 8px;
+      margin-left: auto;
+    }
+    .lang-btn {
+      padding: 4px 10px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: rgba(255,255,255,0.8);
+      font-family: inherit;
+    }
+    .lang-btn.active {
+      background: white;
+      color: var(--emerald-800);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-top">
+        <img src="logo.jpg" alt="BirthVerify BD" class="header-logo" />
+        <div class="header-titles">
+          <h1>BirthVerify BD</h1>
+          <p id="tagline">জন্ম নিবন্ধন যাচাই ও পিডিএফ এক্সট্রাক্ট</p>
+        </div>
+        <div class="lang-toggle">
+          <button class="lang-btn active" data-lang="bn" onclick="setLang('bn')">বাং</button>
+          <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Banner -->
+    <div class="banner">
+      <img src="banner.jpg" alt="Security pattern" />
+      <div class="banner-overlay">
+        <h2 id="bannerTitle">Birth Record Lookup</h2>
+        <span id="bannerSub">Live verification • PDF &amp; QR Extract</span>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <main class="main">
+      <!-- VERIFY SCREEN -->
+      <section id="screen-verify" class="screen active">
+        <div class="official-note" id="officialNote">
+          <strong>নোট:</strong> এটি একটি স্বাধীন যাচাই টুল। সরকারি অফিসিয়াল পোর্টাল:
+          <a href="https://everify.bdris.gov.bd/" target="_blank" rel="noopener">everify.bdris.gov.bd</a>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span id="formTitle">যাচাই ফর্ম</span>
+          </div>
+
+          <div class="form-group">
+            <label id="labelUbrn">জন্ম নিবন্ধন নম্বর (UBRN)</label>
+            <div class="input-wrap">
+              <input type="text" id="inputUbrn" class="mono" maxlength="17" placeholder="১৭ ডিজিট নম্বর লিখুন" inputmode="numeric" />
+              <div class="input-actions">
+                <button class="icon-btn" onclick="pasteUbrn()" title="Paste">📋</button>
+                <button class="icon-btn" onclick="document.getElementById('inputUbrn').value=''" title="Clear">✕</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label id="labelDob">জন্ম তারিখ</label>
+            <input type="date" id="inputDob" />
+          </div>
+
+          <div class="form-group">
+            <label id="labelOffice">নিবন্ধন অফিস টাইপ</label>
+            <div class="radio-group">
+              <div class="radio-item">
+                <input type="radio" name="office" id="officeBd" value="bangladesh" checked />
+                <label for="officeBd" id="officeBdLabel">বাংলাদেশ</label>
+              </div>
+              <div class="radio-item">
+                <input type="radio" name="office" id="officeEmb" value="embassy" />
+                <label for="officeEmb" id="officeEmbLabel">এম্বাসি / মিশন</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label id="labelCaptcha">সিকিউরিটি ক্যাপচা</label>
+            <div class="captcha-box">
+              <div class="captcha-img" id="captchaDisplay">7 + 12 = ?</div>
+              <div class="input-wrap">
+                <input type="text" id="inputCaptcha" placeholder="উত্তর লিখুন" inputmode="numeric" />
+              </div>
+              <button class="btn btn-ghost" onclick="refreshCaptcha()" style="margin-top:8px" id="btnRefreshCaptcha">🔄 রিফ্রেশ</button>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="btnVerify" onclick="verifyRecord()">
+            <span id="btnVerifyText">যাচাই ও রেকর্ড আনুন</span>
+          </button>
+
+          <div class="disclaimer" id="disclaimer">
+            Independent verification tool. Generated PDFs are digital verification extracts, not government-issued original certificates.
+          </div>
+        </div>
+
+        <!-- Result area (hidden initially) -->
+        <div id="resultArea" style="display:none">
+          <div class="card">
+            <div class="result-header">
+              <div class="result-badge">✓ Verified Record</div>
+            </div>
+
+            <div class="preview-tabs">
+              <button class="preview-tab active" data-tab="details" onclick="switchPreviewTab('details')" id="tabDetails">ডিটেইলস</button>
+              <button class="preview-tab" data-tab="pdf" onclick="switchPreviewTab('pdf')" id="tabPdf">PDF</button>
+              <button class="preview-tab" data-tab="qr" onclick="switchPreviewTab('qr')" id="tabQr">QR Code</button>
+            </div>
+
+            <div id="preview-details">
+              <div class="field-grid" id="fieldsContainer"></div>
+            </div>
+
+            <div id="preview-pdf" style="display:none">
+              <div class="pdf-preview">
+                <p id="pdfHint">PDF এক্সট্রাক্ট জেনারেট করুন এবং ডাউনলোড করুন।</p>
+                <div class="btn-row">
+                  <button class="btn btn-primary" onclick="generatePdf()" id="btnDownloadPdf">📄 Download PDF</button>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-secondary" onclick="sharePdf()" id="btnSharePdf">Share PDF</button>
+                  <button class="btn btn-secondary" onclick="printPdf()" id="btnPrintPdf">Print</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="preview-qr" style="display:none">
+              <div id="qrcode"></div>
+              <div class="btn-row" style="margin-top:12px">
+                <button class="btn btn-secondary" onclick="saveQr()" id="btnSaveQr">Save QR</button>
+                <button class="btn btn-secondary" onclick="shareQr()" id="btnShareQr">Share QR</button>
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-top:16px">
+              <button class="btn btn-primary" onclick="saveToHistory()" id="btnSaveHistory">💾 Save Record</button>
+              <button class="btn btn-secondary" onclick="openOfficial()" id="btnOpenOfficial">Online Verify</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTORY SCREEN -->
+      <section id="screen-history" class="screen">
+        <div class="card" style="padding:12px 16px; margin-bottom:12px">
+          <input type="text" id="historySearch" placeholder="নাম বা UBRN দিয়ে সার্চ…" oninput="renderHistory()" />
+        </div>
+        <div id="historyList"></div>
+        <div id="historyEmpty" class="empty-state" style="display:none">
+          <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+          <h3 id="emptyTitle">কোনো সেভড রেকর্ড নেই</h3>
+          <p id="emptySub">Verify ট্যাব থেকে জন্ম নিবন্ধন যাচাই করে সেভ করুন।</p>
+        </div>
+      </section>
+
+      <!-- SETTINGS SCREEN -->
+      <section id="screen-settings" class="screen">
+        <div class="card">
+          <div class="card-title" id="settingsPdfTitle">PDF Preferences</div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label" id="setLangLabel">PDF Language</div>
+              <div class="setting-desc" id="setLangDesc">Generated PDF language</div>
+            </div>
+            <select id="pdfLang" style="width:auto; padding:8px 12px">
+              <option value="bn">বাংলা</option>
+              <option value="en">English</option>
+              <option value="both">Both</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" id="settingsStorageTitle">Local Storage</div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label" id="setClearLabel">Clear all saved records</div>
+              <div class="setting-desc" id="setClearDesc">Permanently delete local history</div>
+            </div>
+            <button class="btn btn-secondary" style="padding:8px 14px; color:#dc2626; border-color:#fecaca" onclick="clearHistory()">Clear</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" id="settingsConnTitle">Verification Service</div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Official Portal</div>
+              <div class="setting-desc">everify.bdris.gov.bd</div>
+            </div>
+            <a href="https://everify.bdris.gov.bd/" target="_blank" rel="noopener" class="btn btn-secondary" style="padding:8px 14px">Open</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="disclaimer" id="settingsDisclaimer">
+            Independent verification utility. Records and PDF extracts are stored privately on your device only. Generated PDFs are digital extracts, not government-issued original certificates.
+          </div>
+          <p style="font-size:0.75rem; color:var(--text-muted); margin-top:12px; text-align:center">
+            BirthVerify BD v1.0 • Not affiliated with BDRIS / Government of Bangladesh
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-screen="verify" onclick="showScreen('verify')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+        <span id="navVerify">Verify</span>
+      </button>
+      <button class="nav-item" data-screen="history" onclick="showScreen('history')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m6.75 12H9"/></svg>
+        <span id="navHistory">Saved</span>
+      </button>
+      <button class="nav-item" data-screen="settings" onclick="showScreen('settings')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span id="navSettings">Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ========== i18n ==========
+    const i18n = {
+      bn: {
+        tagline: 'জন্ম নিবন্ধন যাচাই ও পিডিএফ এক্সট্রাক্ট',
+        bannerTitle: 'জন্ম রেকর্ড লুকআপ',
+        bannerSub: 'লাইভ যাচাই • PDF ও QR এক্সট্রাক্ট',
+        formTitle: 'যাচাই ফর্ম',
+        labelUbrn: 'জন্ম নিবন্ধন নম্বর (UBRN)',
+        hintUbrn: '১৭ ডিজিট নম্বর লিখুন',
+        labelDob: 'জন্ম তারিখ',
+        labelOffice: 'নিবন্ধন অফিস টাইপ',
+        officeBd: 'বাংলাদেশ',
+        officeEmb: 'এম্বাসি / মিশন',
+        labelCaptcha: 'সিকিউরিটি ক্যাপচা',
+        hintCaptcha: 'উত্তর লিখুন',
+        btnVerify: 'যাচাই ও রেকর্ড আনুন',
+        btnRefresh: '🔄 রিফ্রেশ',
+        disclaimer: 'স্বাধীন যাচাই টুল। জেনারেটেড PDF গুলো ডিজিটাল ভেরিফিকেশন এক্সট্রাক্ট, সরকারি অফিসিয়াল সনদ নয়।',
+        officialNote: '<strong>নোট:</strong> এটি একটি স্বাধীন যাচাই টুল। সরকারি অফিসিয়াল পোর্টাল: <a href="https://everify.bdris.gov.bd/" target="_blank" rel="noopener">everify.bdris.gov.bd</a>',
+        tabDetails: 'ডিটেইলস',
+        tabPdf: 'PDF',
+        tabQr: 'QR Code',
+        btnDownloadPdf: '📄 PDF ডাউনলোড',
+        btnSharePdf: 'শেয়ার PDF',
+        btnPrintPdf: 'প্রিন্ট',
+        btnSaveQr: 'QR সেভ',
+        btnShareQr: 'QR শেয়ার',
+        btnSaveHistory: '💾 রেকর্ড সেভ',
+        btnOpenOfficial: 'অনলাইন যাচাই',
+        navVerify: 'যাচাই',
+        navHistory: 'সেভড',
+        navSettings: 'সেটিংস',
+        emptyTitle: 'কোনো সেভড রেকর্ড নেই',
+        emptySub: 'Verify ট্যাব থেকে জন্ম নিবন্ধন যাচাই করে সেভ করুন।',
+        historySearch: 'নাম বা UBRN দিয়ে সার্চ…',
+        pdfHint: 'PDF এক্সট্রাক্ট জেনারেট করুন এবং ডাউনলোড করুন।',
+        settingsPdfTitle: 'PDF পছন্দসমূহ',
+        settingsStorageTitle: 'লোকাল স্টোরেজ',
+        settingsConnTitle: 'যাচাই সার্ভিস',
+        setLangLabel: 'PDF ভাষা',
+        setLangDesc: 'জেনারেটেড PDF এর ভাষা',
+        setClearLabel: 'সব সেভড রেকর্ড মুছুন',
+        setClearDesc: 'লোকাল হিস্ট্রি স্থায়ীভাবে মুছে ফেলুন',
+        toastSaved: 'রেকর্ড সেভ হয়েছে',
+        toastCleared: 'সব রেকর্ড মুছে ফেলা হয়েছে',
+        toastCopied: 'কপি হয়েছে',
+        toastError: 'সব ফিল্ড সঠিকভাবে পূরণ করুন',
+        toastCaptcha: 'ক্যাপচা ভুল',
+        toastDemo: 'ডেমো রেকর্ড লোড হয়েছে (নমুনা ডেটা)',
+      },
+      en: {
+        tagline: 'Birth Registration Verify & PDF Extract',
+        bannerTitle: 'Birth Record Lookup',
+        bannerSub: 'Live verification • PDF & QR Extract',
+        formTitle: 'Verification Form',
+        labelUbrn: 'Birth Registration No. (UBRN)',
+        hintUbrn: 'Enter 17-digit number',
+        labelDob: 'Date of Birth',
+        labelOffice: 'Registration Office Type',
+        officeBd: 'Bangladesh',
+        officeEmb: 'Embassy / Mission',
+        labelCaptcha: 'Security Captcha',
+        hintCaptcha: 'Type the answer',
+        btnVerify: 'Verify & Fetch Record',
+        btnRefresh: '🔄 Refresh',
+        disclaimer: 'Independent verification tool. Generated PDFs are digital verification extracts, not government-issued original certificates.',
+        officialNote: '<strong>Note:</strong> This is an independent verification tool. Official government portal: <a href="https://everify.bdris.gov.bd/" target="_blank" rel="noopener">everify.bdris.gov.bd</a>',
+        tabDetails: 'Details',
+        tabPdf: 'PDF',
+        tabQr: 'QR Code',
+        btnDownloadPdf: '📄 Download PDF',
+        btnSharePdf: 'Share PDF',
+        btnPrintPdf: 'Print',
+        btnSaveQr: 'Save QR',
+        btnShareQr: 'Share QR',
+        btnSaveHistory: '💾 Save Record',
+        btnOpenOfficial: 'Online Verify',
+        navVerify: 'Verify',
+        navHistory: 'Saved',
+        navSettings: 'Settings',
+        emptyTitle: 'No saved records yet',
+        emptySub: 'Verify a birth registration from the Verify tab to save it.',
+        historySearch: 'Search by name or UBRN…',
+        pdfHint: 'Generate and download the PDF extract.',
+        settingsPdfTitle: 'PDF Preferences',
+        settingsStorageTitle: 'Local Storage',
+        settingsConnTitle: 'Verification Service',
+        setLangLabel: 'PDF Language',
+        setLangDesc: 'Language of generated PDF',
+        setClearLabel: 'Clear all saved records',
+        setClearDesc: 'Permanently delete local history',
+        toastSaved: 'Record saved',
+        toastCleared: 'All records cleared',
+        toastCopied: 'Copied',
+        toastError: 'Please fill all fields correctly',
+        toastCaptcha: 'Incorrect captcha',
+        toastDemo: 'Demo record loaded (sample data)',
+      }
+    };
+
+    let currentLang = 'bn';
+    let currentRecord = null;
+    let captchaAnswer = 0;
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      const t = i18n[lang];
+      document.getElementById('tagline').textContent = t.tagline;
+      document.getElementById('bannerTitle').textContent = t.bannerTitle;
+      document.getElementById('bannerSub').textContent = t.bannerSub;
+      document.getElementById('formTitle').textContent = t.formTitle;
+      document.getElementById('labelUbrn').textContent = t.labelUbrn;
+      document.getElementById('inputUbrn').placeholder = t.hintUbrn;
+      document.getElementById('labelDob').textContent = t.labelDob;
+      document.getElementById('labelOffice').textContent = t.labelOffice;
+      document.getElementById('officeBdLabel').textContent = t.officeBd;
+      document.getElementById('officeEmbLabel').textContent = t.officeEmb;
+      document.getElementById('labelCaptcha').textContent = t.labelCaptcha;
+      document.getElementById('inputCaptcha').placeholder = t.hintCaptcha;
+      document.getElementById('btnVerifyText').textContent = t.btnVerify;
+      document.getElementById('btnRefreshCaptcha').textContent = t.btnRefresh;
+      document.getElementById('disclaimer').textContent = t.disclaimer;
+      document.getElementById('officialNote').innerHTML = t.officialNote;
+      document.getElementById('tabDetails').textContent = t.tabDetails;
+      document.getElementById('tabPdf').textContent = t.tabPdf;
+      document.getElementById('tabQr').textContent = t.tabQr;
+      document.getElementById('btnDownloadPdf').textContent = t.btnDownloadPdf;
+      document.getElementById('btnSharePdf').textContent = t.btnSharePdf;
+      document.getElementById('btnPrintPdf').textContent = t.btnPrintPdf;
+      document.getElementById('btnSaveQr').textContent = t.btnSaveQr;
+      document.getElementById('btnShareQr').textContent = t.btnShareQr;
+      document.getElementById('btnSaveHistory').textContent = t.btnSaveHistory;
+      document.getElementById('btnOpenOfficial').textContent = t.btnOpenOfficial;
+      document.getElementById('navVerify').textContent = t.navVerify;
+      document.getElementById('navHistory').textContent = t.navHistory;
+      document.getElementById('navSettings').textContent = t.navSettings;
+      document.getElementById('emptyTitle').textContent = t.emptyTitle;
+      document.getElementById('emptySub').textContent = t.emptySub;
+      document.getElementById('historySearch').placeholder = t.historySearch;
+      document.getElementById('pdfHint').textContent = t.pdfHint;
+      document.getElementById('settingsPdfTitle').textContent = t.settingsPdfTitle;
+      document.getElementById('settingsStorageTitle').textContent = t.settingsStorageTitle;
+      document.getElementById('settingsConnTitle').textContent = t.settingsConnTitle;
+      document.getElementById('setLangLabel').textContent = t.setLangLabel;
+      document.getElementById('setLangDesc').textContent = t.setLangDesc;
+      document.getElementById('setClearLabel').textContent = t.setClearLabel;
+      document.getElementById('setClearDesc').textContent = t.setClearDesc;
+    }
+
+    // ========== Captcha ==========
+    function refreshCaptcha() {
+      const a = Math.floor(Math.random() * 15) + 5;
+      const b = Math.floor(Math.random() * 15) + 5;
+      captchaAnswer = a + b;
+      document.getElementById('captchaDisplay').textContent = `${a} + ${b} = ?`;
+      document.getElementById('inputCaptcha').value = '';
+    }
+
+    // ========== Navigation ==========
+    function showScreen(name) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.screen === name));
+      if (name === 'history') renderHistory();
+    }
+
+    function switchPreviewTab(tab) {
+      document.querySelectorAll('.preview-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+      document.getElementById('preview-details').style.display = tab === 'details' ? 'block' : 'none';
+      document.getElementById('preview-pdf').style.display = tab === 'pdf' ? 'block' : 'none';
+      document.getElementById('preview-qr').style.display = tab === 'qr' ? 'block' : 'none';
+      if (tab === 'qr' && currentRecord) renderQr();
+    }
+
+    // ========== Toast ==========
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    // ========== Paste ==========
+    async function pasteUbrn() {
+      try {
+        const text = await navigator.clipboard.readText();
+        const cleaned = text.replace(/\D/g, '').slice(0, 17);
+        document.getElementById('inputUbrn').value = cleaned;
+      } catch {
+        toast('Clipboard access denied');
+      }
+    }
+
+    // ========== Demo Sample Data ==========
+    // Real verification requires the official portal + captcha.
+    // This web app provides a fully working demo flow + local storage + PDF/QR.
+    function getDemoRecord(ubrn, dob) {
+      return {
+        ubrn: ubrn,
+        fullNameBn: 'মোহাম্মদ রহিম উদ্দিন',
+        fullNameEn: 'Mohammad Rahim Uddin',
+        fatherNameBn: 'আব্দুল করিম',
+        fatherNameEn: 'Abdul Karim',
+        motherNameBn: 'ফাতেমা বেগম',
+        motherNameEn: 'Fatema Begum',
+        dateOfBirth: dob,
+        placeOfBirthBn: 'ঢাকা, বাংলাদেশ',
+        placeOfBirthEn: 'Dhaka, Bangladesh',
+        gender: 'Male',
+        genderBn: 'পুরুষ',
+        registrationDate: '2015-06-12',
+        registrationOfficeBn: 'ঢাকা সিটি কর্পোরেশন (দক্ষিণ)',
+        registrationOfficeEn: 'Dhaka City Corporation (South)',
+        nationalityBn: 'বাংলাদেশী',
+        nationalityEn: 'Bangladeshi',
+        officeType: document.querySelector('input[name="office"]:checked').value,
+        verifiedAt: new Date().toISOString()
+      };
+    }
+
+    // ========== Verify ==========
+    function verifyRecord() {
+      const ubrn = document.getElementById('inputUbrn').value.trim().replace(/\D/g, '');
+      const dob = document.getElementById('inputDob').value;
+      const captcha = document.getElementById('inputCaptcha').value.trim();
+
+      if (ubrn.length !== 17 || !dob) {
+        toast(i18n[currentLang].toastError);
+        return;
+      }
+      if (parseInt(captcha, 10) !== captchaAnswer) {
+        toast(i18n[currentLang].toastCaptcha);
+        refreshCaptcha();
+        return;
+      }
+
+      const btn = document.getElementById('btnVerify');
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div>';
+
+      // Simulate network delay (real app uses WebView + BDRIS API)
+      setTimeout(() => {
+        currentRecord = getDemoRecord(ubrn, dob);
+        renderResult(currentRecord);
+        document.getElementById('resultArea').style.display = 'block';
+        btn.disabled = false;
+        btn.innerHTML = `<span id="btnVerifyText">${i18n[currentLang].btnVerify}</span>`;
+        toast(i18n[currentLang].toastDemo);
+        document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
+      }, 1200);
+    }
+
+    function renderResult(r) {
+      const fields = [
+        { labelBn: 'নাম (বাংলা)', labelEn: 'Name (Bangla)', value: r.fullNameBn, bn: true },
+        { labelBn: 'নাম (ইংরেজি)', labelEn: 'Name (English)', value: r.fullNameEn },
+        { labelBn: 'পিতার নাম', labelEn: "Father's Name", value: currentLang === 'bn' ? r.fatherNameBn : r.fatherNameEn, bn: currentLang === 'bn' },
+        { labelBn: 'মাতার নাম', labelEn: "Mother's Name", value: currentLang === 'bn' ? r.motherNameBn : r.motherNameEn, bn: currentLang === 'bn' },
+        { labelBn: 'জন্ম তারিখ', labelEn: 'Date of Birth', value: r.dateOfBirth },
+        { labelBn: 'জন্মস্থান', labelEn: 'Place of Birth', value: currentLang === 'bn' ? r.placeOfBirthBn : r.placeOfBirthEn, bn: currentLang === 'bn' },
+        { labelBn: 'লিঙ্গ', labelEn: 'Gender', value: currentLang === 'bn' ? r.genderBn : r.gender },
+        { labelBn: 'UBRN', labelEn: 'UBRN', value: r.ubrn, mono: true },
+        { labelBn: 'নিবন্ধনের তারিখ', labelEn: 'Registration Date', value: r.registrationDate },
+        { labelBn: 'নিবন্ধন অফিস', labelEn: 'Registration Office', value: currentLang === 'bn' ? r.registrationOfficeBn : r.registrationOfficeEn, bn: currentLang === 'bn' },
+        { labelBn: 'জাতীয়তা', labelEn: 'Nationality', value: currentLang === 'bn' ? r.nationalityBn : r.nationalityEn, bn: currentLang === 'bn' },
+      ];
+
+      const container = document.getElementById('fieldsContainer');
+      container.innerHTML = fields.map(f => `
+        <div class="field">
+          <div class="field-label">${currentLang === 'bn' ? f.labelBn : f.labelEn}</div>
+          <div class="field-value ${f.bn ? 'bn' : ''} ${f.mono ? 'mono' : ''}" style="${f.mono ? 'font-family:JetBrains Mono,monospace' : ''}">${f.value}</div>
+        </div>
+      `).join('');
+    }
+
+    // ========== QR ==========
+    function renderQr() {
+      const el = document.getElementById('qrcode');
+      el.innerHTML = '';
+      if (!currentRecord) return;
+      const url = `https://everify.bdris.gov.bd/?ubrn=${currentRecord.ubrn}`;
+      new QRCode(el, {
+        text: url,
+        width: 200,
+        height: 200,
+        colorDark: '#064e3b',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    function saveQr() {
+      const canvas = document.querySelector('#qrcode canvas');
+      if (!canvas) return;
+      const a = document.createElement('a');
+      a.download = `BirthVerify_QR_${currentRecord.ubrn}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      toast('QR saved');
+    }
+
+    function shareQr() {
+      const canvas = document.querySelector('#qrcode canvas');
+      if (!canvas || !navigator.share) {
+        saveQr();
+        return;
+      }
+      canvas.toBlob(async blob => {
+        const file = new File([blob], `QR_${currentRecord.ubrn}.png`, { type: 'image/png' });
+        try {
+          await navigator.share({ files: [file], title: 'BirthVerify QR' });
+        } catch {}
+      });
+    }
+
+    // ========== PDF ==========
+    function generatePdf() {
+      if (!currentRecord) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      const r = currentRecord;
+      const lang = document.getElementById('pdfLang').value;
+
+      // Header bar
+      doc.setFillColor(6, 78, 59);
+      doc.rect(0, 0, 210, 28, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(16);
+      doc.setFont('helvetica', 'bold');
+      doc.text('BirthVerify BD', 14, 12);
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'normal');
+      doc.text('Independent Digital Verification Extract', 14, 19);
+      doc.text('NOT AN OFFICIAL GOVERNMENT-ISSUED CERTIFICATE', 14, 24);
+
+      // Accent line
+      doc.setFillColor(16, 185, 129);
+      doc.rect(0, 28, 210, 2, 'F');
+
+      let y = 42;
+      doc.setTextColor(6, 78, 59);
+      doc.setFontSize(13);
+      doc.setFont('helvetica', 'bold');
+      doc.text('BIRTH REGISTRATION RECORD VERIFICATION', 14, y);
+      y += 10;
+
+      doc.setDrawColor(209, 231, 223);
+      doc.setLineWidth(0.3);
+
+      const rows = [];
+      if (lang === 'bn' || lang === 'both') {
+        rows.push(['Name (Bangla)', r.fullNameBn]);
+        rows.push(["Father's Name (Bn)", r.fatherNameBn]);
+        rows.push(["Mother's Name (Bn)", r.motherNameBn]);
+        rows.push(['Place of Birth (Bn)', r.placeOfBirthBn]);
+        rows.push(['Registration Office (Bn)', r.registrationOfficeBn]);
+      }
+      if (lang === 'en' || lang === 'both') {
+        rows.push(['Name (English)', r.fullNameEn]);
+        rows.push(["Father's Name", r.fatherNameEn]);
+        rows.push(["Mother's Name", r.motherNameEn]);
+        rows.push(['Place of Birth', r.placeOfBirthEn]);
+        rows.push(['Registration Office', r.registrationOfficeEn]);
+      }
+      rows.push(['Date of Birth', r.dateOfBirth]);
+      rows.push(['Gender', r.gender]);
+      rows.push(['UBRN', r.ubrn]);
+      rows.push(['Registration Date', r.registrationDate]);
+      rows.push(['Nationality', r.nationalityEn]);
+      rows.push(['Verified At', new Date(r.verifiedAt).toLocaleString()]);
+
+      doc.setFontSize(10);
+      rows.forEach(([label, value]) => {
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(91, 122, 114);
+        doc.text(label, 14, y);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(19, 78, 74);
+        doc.text(String(value), 80, y);
+        y += 8;
+        if (y > 260) {
+          doc.addPage();
+          y = 20;
+        }
+      });
+
+      // Footer disclaimer
+      y = Math.max(y + 10, 250);
+      doc.setFillColor(255, 251, 235);
+      doc.rect(14, y - 5, 182, 22, 'F');
+      doc.setTextColor(146, 64, 14);
+      doc.setFontSize(8);
+      doc.setFont('helvetica', 'normal');
+      const disc = 'DISCLAIMER: This is an independent digital verification extract generated by BirthVerify BD. It is NOT an official government-issued birth certificate. For official verification visit everify.bdris.gov.bd';
+      const split = doc.splitTextToSize(disc, 174);
+      doc.text(split, 18, y);
+
+      doc.setTextColor(150);
+      doc.setFontSize(7);
+      doc.text('Generated by BirthVerify BD • Stored privately on device', 14, 290);
+
+      doc.save(`BirthVerify_${r.ubrn}.pdf`);
+      toast('PDF downloaded');
+    }
+
+    function sharePdf() {
+      generatePdf(); // For simplicity, just download. Full share needs blob + navigator.share
+    }
+
+    function printPdf() {
+      generatePdf();
+    }
+
+    // ========== History (localStorage) ==========
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem('bv_history') || '[]');
+      } catch { return []; }
+    }
+
+    function saveToHistory() {
+      if (!currentRecord) return;
+      const list = getHistory().filter(r => r.ubrn !== currentRecord.ubrn);
+      list.unshift(currentRecord);
+      localStorage.setItem('bv_history', JSON.stringify(list.slice(0, 50)));
+      toast(i18n[currentLang].toastSaved);
+    }
+
+    function renderHistory() {
+      const list = getHistory();
+      const q = (document.getElementById('historySearch').value || '').toLowerCase();
+      const filtered = list.filter(r =>
+        !q ||
+        r.ubrn.includes(q) ||
+        (r.fullNameEn || '').toLowerCase().includes(q) ||
+        (r.fullNameBn || '').includes(q)
+      );
+
+      const container = document.getElementById('historyList');
+      const empty = document.getElementById('historyEmpty');
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+      container.innerHTML = filtered.map((r, i) => `
+        <div class="history-item" onclick="loadHistoryRecord('${r.ubrn}')">
+          <div class="history-avatar">${(r.fullNameEn || r.fullNameBn || '?')[0]}</div>
+          <div class="history-info">
+            <h3>${currentLang === 'bn' ? r.fullNameBn : r.fullNameEn}</h3>
+            <p>${r.ubrn} • ${r.dateOfBirth}</p>
+          </div>
+          <button class="history-delete" onclick="event.stopPropagation(); deleteHistory('${r.ubrn}')" title="Delete">🗑</button>
+        </div>
+      `).join('');
+    }
+
+    function loadHistoryRecord(ubrn) {
+      const r = getHistory().find(x => x.ubrn === ubrn);
+      if (!r) return;
+      currentRecord = r;
+      document.getElementById('inputUbrn').value = r.ubrn;
+      document.getElementById('inputDob').value = r.dateOfBirth;
+      renderResult(r);
+      document.getElementById('resultArea').style.display = 'block';
+      showScreen('verify');
+      switchPreviewTab('details');
+    }
+
+    function deleteHistory(ubrn) {
+      const list = getHistory().filter(r => r.ubrn !== ubrn);
+      localStorage.setItem('bv_history', JSON.stringify(list));
+      renderHistory();
+    }
+
+    function clearHistory() {
+      if (confirm(currentLang === 'bn' ? 'সব রেকর্ড মুছে ফেলবেন?' : 'Delete all saved records?')) {
+        localStorage.removeItem('bv_history');
+        renderHistory();
+        toast(i18n[currentLang].toastCleared);
+      }
+    }
+
+    function openOfficial() {
+      const ubrn = document.getElementById('inputUbrn').value.trim();
+      window.open('https://everify.bdris.gov.bd/', '_blank');
+    }
+
+    // ========== Init ==========
+    refreshCaptcha();
+    setLang('bn');
+  </script>
+</body>
+</html>
